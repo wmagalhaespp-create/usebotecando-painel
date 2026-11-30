@@ -458,9 +458,10 @@
     box.innerHTML=buckets.map(function(b){var arr=aggEst(b.ini,b.fim);var tv=arr.reduce(function(s,a){return s+a.v},0),tq=arr.reduce(function(s,a){return s+a.q},0);return '<div class="grph">'+b.lab+'<span class="s">'+tq+' peças · '+brl0(tv)+'</span></div>'+tabelaEst(arr)}).join('');
   }
 
-  document.querySelectorAll('.tabs span').forEach(function(s){s.onclick=function(){st.tab=s.getAttribute('data-tab');document.querySelectorAll('.tabs span').forEach(function(z){z.classList.toggle('on',z===s)});document.getElementById('tab-resumo').hidden=st.tab!=='resumo';document.getElementById('tab-estampas').hidden=st.tab!=='estampas';if(st.tab==='estampas')renderEstampas()}});
+  document.querySelectorAll('.tabs span').forEach(function(s){s.onclick=function(){st.tab=s.getAttribute('data-tab');document.querySelectorAll('.tabs span').forEach(function(z){z.classList.toggle('on',z===s)});document.getElementById('tab-resumo').hidden=st.tab!=='resumo';document.getElementById('tab-estampas').hidden=st.tab!=='estampas';if(st.tab==='estampas')renderEstampas();try{history.replaceState(null,'','#'+st.tab)}catch(e){}}});
 
   syncCro();render();renderEstampas();
+  if(/estampas/i.test(location.hash)){var _e=document.querySelector('.tabs span[data-tab="estampas"]');if(_e)_e.click();}
 })();
 </script>
 </body>
