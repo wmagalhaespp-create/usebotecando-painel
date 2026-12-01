@@ -414,16 +414,29 @@
   }
 
   function renderNarr(){
-    var w=semanas();
-    var saM=somaMeta(w.sa.ini,w.sa.fim,'todas'),saI=somaInk(w.sa.ini,w.sa.fim);
-    var spM=somaMeta(w.sp.ini,w.sp.fim,'todas'),spI=somaInk(w.sp.ini,w.sp.fim);
-    var rA=saM.g?saI.venda/saM.g:0, rP=spM.g?spI.venda/spM.g:0;
-    var txt='';
-    if(rP>0){var dir=rA<rP?'caiu':(rA>rP?'subiu':'ficou igual');txt+='Na semana passada o ROAS real foi <b>'+xx(rP)+'</b>; esta semana está em <b>'+xx(rA)+'</b> ('+dir+', e a semana ainda não fechou, falta o fim de semana). ';}
-    var rec=D.otms.filter(function(o){return o.d<=hoje&&o.d>=addD(hoje,-9)}).sort(function(a,b){return a.d>b.d?-1:1});
-    if(rec.length){var r0=rec[0];txt+='A mexida mais recente foi em '+ddmm(r0.d)+': '+r0.txt.charAt(0).toLowerCase()+r0.txt.slice(1)+' ';}
-    txt+='Ainda é cedo pra cravar causa: são poucas vendas reais e teve bastante ajuste em poucos dias (cada ajuste reinicia o aprendizado do Meta). A reorganização do catálogo de 26/11 precisa de uns 10 dias pra ser lida com segurança.';
-    document.getElementById('narr').innerHTML=txt;
+    var fim=hoje, iniA=addD(fim,-6), fimP=addD(fim,-7), iniP=addD(fim,-13);
+    var mA=somaMeta(iniA,fim,'todas'), iA=somaInk(iniA,fim);
+    var mP=somaMeta(iniP,fimP,'todas'), iP=somaInk(iniP,fimP);
+    if(!mA.g && !iA.venda){document.getElementById('narr').innerHTML='Ainda não temos uma semana cheia de dados pra comparar.';return;}
+    var roasA=mA.g?iA.venda/mA.g:0, roasP=mP.g?iP.venda/mP.g:0;
+    function dd2(a,b){return b?Math.round((a-b)/b*100):null;}
+    function mm(x,f,m){if(x===null)return '';if(x===0)return ', o mesmo da semana anterior';return ', <b>'+Math.abs(x)+'% '+(x<0?f:m)+'</b>';}
+    function curto(n){n=String(n||'').replace(/\s*—\s*C[oó]pia/gi,'').replace(/\s+/g,' ').trim();return n.length>46?n.slice(0,46).replace(/[\s\-–]+$/,'')+'…':n;}
+    // campanha de destaque: mais compras atribuídas pelo Meta na semana (senão, mais investida)
+    var porC={};Object.keys(D.metaByDay).forEach(function(k){if(k>=iniA&&k<=fim){var m=D.metaByDay[k];for(var c in m){(porC[c]=porC[c]||{pur:0,g:0});porC[c].pur+=m[c].pur||0;porC[c].g+=m[c].g||0;}}});
+    var topC=null,topP=-1;Object.keys(porC).forEach(function(c){if(porC[c].pur>topP){topP=porC[c].pur;topC=c;}});
+    if(topP<=0){topC=null;Object.keys(porC).forEach(function(c){if(!topC||porC[c].g>porC[topC].g)topC=c;});}
+    var campDest=topC?curto(campName(topC)):null;
+    // estampa de destaque: a que mais saiu de verdade na semana (INK)
+    var est={};D.inkOrders.forEach(function(o){if(o.d>=iniA&&o.d<=fim)o.estampas.forEach(function(e){est[e.nome]=(est[e.nome]||0)+e.q;});});
+    var topE=null,topQ=0;Object.keys(est).forEach(function(n){if(est[n]>topQ){topQ=est[n];topE=n;}});
+    var estDest=topE?curto(topE):null;
+    var t='Nos <b>últimos 7 dias</b> (de '+ddmm(iniA)+' a '+ddmm(fim)+') investimos <b>'+brl0(mA.g)+'</b> em anúncio'+mm(dd2(mA.g,mP.g),'a menos','a mais')+'. ';
+    t+='Com isso vieram <b>'+iA.ped+' pedido'+(iA.ped===1?'':'s')+'</b>'+mm(dd2(iA.ped,iP.ped),'a menos','a mais')+' e <b>'+brl0(iA.venda)+'</b> em venda real'+mm(dd2(iA.venda,iP.venda),'a menos','a mais')+', um <b>ROAS real de '+xx(roasA)+'</b>'+(roasP>0?' (era '+xx(roasP)+' na semana anterior)':'')+'. ';
+    if(campDest)t+='A campanha de destaque (pelo Meta) foi <b>'+campDest+'</b>';
+    if(estDest)t+=(campDest?', e a':'A')+' estampa que mais saiu foi <b>'+estDest+'</b>';
+    if(campDest||estDest)t+='.';
+    document.getElementById('narr').innerHTML=t;
   }
 
   function renderQuebra(){
