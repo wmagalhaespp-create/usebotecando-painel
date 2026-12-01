@@ -1,0 +1,33 @@
+name: refresh
+# Atualiza o dashboard do Use Botecando todo dia (puxa Meta + Reserva INK ao vivo).
+on:
+  schedule:
+    - cron: "0 9 * * *"   # 06:00 em São Paulo
+  workflow_dispatch: {}
+permissions:
+  contents: write
+concurrency:
+  group: refresh
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Gerar dashboard ao vivo
+        run: node montar-live.js
+        env:
+          META_TOKEN: ${{ secrets.META_TOKEN }}
+          INK_TOKEN: ${{ secrets.INK_TOKEN }}
+          OWNER_STREET: ${{ secrets.OWNER_STREET }}
+          OWNER_NUM: ${{ secrets.OWNER_NUM }}
+      - name: Publicar se mudou
+        run: |
+          git config user.name "RISE bot"
+          git config user.email "wmagalhaespp-create@users.noreply.github.com"
+          git add docs/index.html
+          git commit -m "Atualiza dados do dashboard (automático)" || { echo "sem mudança"; exit 0; }
+          git push

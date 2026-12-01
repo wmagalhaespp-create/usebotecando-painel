@@ -1,0 +1,4 @@
+node_modules/
+ink-pedidos.json
+meta-*.json
+*.token
