@@ -100,7 +100,7 @@ const otms = [
   { d: "2026-11-25", tipo: "m", camp: "B", quem: "RISE", txt: "Aumentamos a verba diária para R$ 120, com a maior parte nas campeãs." },
   { d: "2026-11-26", tipo: "m", camp: "*", quem: "RISE", txt: "Reorganizamos o catálogo em 30 campeãs e 60 de segundo grupo, sem repetir estampa." },
   { d: "2026-11-26", tipo: "m", camp: "*", quem: "RISE", txt: "Tiramos do ar as 155 estampas restantes, guardadas como acervo." },
-  { d: "2026-12-02", tipo: "m", camp: "*", quem: "RISE", txt: "A oferta mudou: a camiseta passou de R$ 89 para R$ 109; comprando 2 ou mais, sai por R$ 99,90 cada, com frete grátis." },
+  { d: "2026-12-02", tipo: "o", camp: "*", quem: "RISE", txt: "A oferta mudou: a camiseta passou de R$ 89 para R$ 109; comprando 2 ou mais, sai por R$ 99,90 cada, com frete grátis." },
 ];
 
 (async () => {
